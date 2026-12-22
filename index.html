@@ -1,1 +1,87 @@
 
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Examination Generator</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.container {
+  background: white;
+  width: 90%;
+  max-width: 450px;
+  padding: 30px 20px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 5px 20px #0002;
+}
+h1 { color: #142b50; }
+p { color: #555; }
+.status {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff3cd;
+  color: #856404;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>AI EXAMINATION GENERATOR</h1>
+  <p>Secondary School Examination System</p>
+  <div class="status" id="status">
+    Inaunganisha na Firebase...
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import { getAuth }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import { getFirestore }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
+  authDomain: "ai-examination-generator.firebaseapp.com",
+  projectId: "ai-examination-generator",
+  storageBucket: "ai-examination-generator.firebasestorage.app",
+  messagingSenderId: "1010454167533",
+  appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
+};
+
+try {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  document.getElementById("status").innerHTML =
+    "Firebase imeunganishwa kikamilifu!";
+
+  document.getElementById("status").style.background = "#d1e7dd";
+  document.getElementById("status").style.color = "#0f5132";
+
+} catch (error) {
+  document.getElementById("status").innerHTML =
+    "Hitilafu: " + error.message;
+}
+</script>
+
+</body>
+</html>
