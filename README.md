@@ -1,0 +1,2 @@
+# ai---examination-generator
+AI EXAMINATION GENERATOR FOR SECONDARY SCHOOL
