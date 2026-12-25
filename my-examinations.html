@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Examinations | AI Examination Generator</title>
+
+<style>
+:root {
+  --navy:#101d35;
+  --navy2:#172b4d;
+  --gold:#d6ad55;
+  --light:#eef2f7;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:#263449;
+}
+
+.header {
+  background:var(--navy);
+  color:white;
+  padding:18px;
+}
+
+.header h2 {
+  margin:0;
+  font-size:20px;
+}
+
+.back {
+  display:inline-block;
+  color:white;
+  text-decoration:none;
+  margin-top:12px;
+  font-size:14px;
+}
+
+.container {
+  max-width:1000px;
+  margin:25px auto;
+  padding:0 15px;
+}
+
+.heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+
+.heading h2 {
+  color:var(--navy);
+  margin:0;
+}
+
+.new-btn {
+  background:var(--gold);
+  color:var(--navy);
+  padding:12px 16px;
+  border-radius:7px;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:13px;
+}
+
+.exam-card {
+  background:white;
+  padding:20px;
+  margin-bottom:16px;
+  border-radius:11px;
+  box-shadow:0 3px 12px rgba(0,0,0,.06);
+  border-left:4px solid var(--gold);
+}
+
+.exam-card h3 {
+  color:var(--navy);
+  margin:0 0 14px;
+}
+
+.details {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;
+  margin-bottom:17px;
+}
+
+.detail {
+  background:#f5f7fa;
+  padding:11px;
+  border-radius:7px;
+}
+
+.detail small {
+  display:block;
+  color:#777;
+  margin-bottom:5px;
+}
+
+.detail strong {
+  font-size:14px;
+}
+
+.status {
+  display:inline-block;
+  background:#fff2d5;
+  color:#8a6418;
+  padding:6px 10px;
+  border-radius:5px;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:14px;
+}
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+}
+
+.actions button {
+  padding:11px 14px;
+  border:0;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:12px;
+}
+
+.open-btn {
+  background:var(--navy);
+  color:white;
+}
+
+.delete-btn {
+  background:#fee2e2;
+  color:#b42318;
+}
+
+.message {
+  background:white;
+  padding:25px;
+  border-radius:10px;
+  text-align:center;
+  color:#667085;
+  line-height:1.6;
+}
+
+.footer {
+  text-align:center;
+  color:#777;
+  padding:20px;
+  font-size:13px;
+}
+
+@media(max-width:480px) {
+  .exam-card {
+    padding:16px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>AI EXAMINATION GENERATOR</h2>
+  <a href="index.html" class="back">← Back to Dashboard</a>
+</div>
+
+<div class="container">
+
+  <div class="heading">
+    <h2>📁 My Examinations</h2>
+    <a href="create-examination.html" class="new-btn">
+      + CREATE EXAMINATION
+    </a>
+  </div>
+
+  <div id="message" class="message">
+    Inapakia mitihani yako...
+  </div>
+
+  <div id="examList"></div>
+
+</div>
+
+<div class="footer">
+  AI Examination Generator | Teacher Academic Workspace
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  query,
+  where,
+  orderBy,
+  getDocs,
+  deleteDoc,
+  doc
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
+  authDomain: "ai-examination-generator.firebaseapp.com",
+  projectId: "ai-examination-generator",
+  storageBucket: "ai-examination-generator.firebasestorage.app",
+  messagingSenderId: "1010454167533",
+  appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const examList = document.getElementById("examList");
+const message = document.getElementById("message");
+
+let currentUser = null;
+let authReady = false;
+
+
+onAuthStateChanged(auth, async (user) => {
+
+  if (!user) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  currentUser = user;
+  authReady = true;
+
+  await loadExaminations();
+
+});
+
+
+async function loadExaminations() {
+
+  message.style.display = "block";
+  message.textContent = "Inapakia mitihani yako...";
+  examList.innerHTML = "";
+
+  try {
+
+    const examQuery = query(
+      collection(db, "examinations"),
+      where("ownerId", "==", currentUser.uid)
+    );
+
+    const snapshot = await getDocs(examQuery);
+
+    message.style.display = "none";
+
+    if (snapshot.empty) {
+
+      message.style.display = "block";
+      message.textContent =
+        "Bado hujahifadhi mtihani wowote. Bonyeza CREATE EXAMINATION kuanza.";
+
+      return;
+
+    }
+
+    const exams = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    exams.sort((a,b) => {
+      const timeA = a.createdAt?.seconds || 0;
+      const timeB = b.createdAt?.seconds || 0;
+      return timeB - timeA;
+    });
+
+    exams.forEach(exam => {
+
+      const card = document.createElement("div");
+      card.className = "exam-card";
+
+      const title = document.createElement("h3");
+      title.textContent = "📄 " + exam.title;
+
+      const details = document.createElement("div");
+      details.className = "details";
+
+      const fields = [
+        ["Subject", exam.subject],
+        ["Class", exam.className],
+        ["Exam Type", exam.examType],
+        ["Duration", exam.duration + " Minutes"],
+        ["Total Marks", exam.totalMarks],
+        ["Academic Year", exam.academicYear]
+      ];
+
+      fields.forEach(([label,value]) => {
+
+        const detail = document.createElement("div");
+        detail.className = "detail";
+
+        const small = document.createElement("small");
+        small.textContent = label;
+
+        const strong = document.createElement("strong");
+        strong.textContent = value ?? "-";
+
+        detail.append(small,strong);
+        details.appendChild(detail);
+
+      });
+
+      const status = document.createElement("div");
+      status.className = "status";
+      status.textContent = "STATUS: " + (exam.status || "Draft");
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const openButton = document.createElement("button");
+      openButton.className = "open-btn";
+      openButton.textContent = "OPEN EXAMINATION";
+
+      openButton.addEventListener("click", () => {
+        sessionStorage.setItem("selectedExamId", exam.id);
+        window.location.href =
+          "create-examination.html?examId=" +
+          encodeURIComponent(exam.id);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-btn";
+      deleteButton.textContent = "DELETE";
+
+      deleteButton.addEventListener("click", async () => {
+
+        const confirmDelete = confirm(
+          "Una uhakika unataka kufuta mtihani huu?\n" +
+          exam.title
+        );
+
+        if (!confirmDelete) return;
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = "DELETING...";
+
+        try {
+
+          await deleteDoc(
+            doc(db, "examinations", exam.id)
+          );
+
+          card.remove();
+
+          if (!examList.children.length) {
+            message.style.display = "block";
+            message.textContent =
+              "Bado hujahifadhi mtihani wowote.";
+          }
+
+        } catch(error) {
+
+          alert("Imeshindikana kufuta: " + error.message);
+
+          deleteButton.disabled = false;
+          deleteButton.textContent = "DELETE";
+
+        }
+
+      });
+
+      actions.append(openButton,deleteButton);
+      card.append(title,details,status,actions);
+      examList.appendChild(card);
+
+    });
+
+  } catch(error) {
+
+    message.style.display = "block";
+    message.textContent =
+      "Imeshindikana kupakia mitihani: " + error.message;
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
