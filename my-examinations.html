@@ -12,11 +12,11 @@
   --navy2:#172b4d;
   --gold:#d6ad55;
   --light:#eef2f7;
+  --green:#16834a;
+  --red:#b42318;
 }
 
-* {
-  box-sizing:border-box;
-}
+* { box-sizing:border-box; }
 
 body {
   margin:0;
@@ -31,10 +31,7 @@ body {
   padding:18px;
 }
 
-.header h2 {
-  margin:0;
-  font-size:20px;
-}
+.header h2 { margin:0; font-size:20px; }
 
 .back {
   display:inline-block;
@@ -74,6 +71,25 @@ body {
   font-size:13px;
 }
 
+.summary {
+  background:white;
+  padding:18px;
+  border-radius:10px;
+  margin-bottom:20px;
+  box-shadow:0 3px 12px rgba(0,0,0,.05);
+}
+
+.summary strong {
+  color:var(--navy);
+  font-size:24px;
+}
+
+.summary small {
+  display:block;
+  color:#777;
+  margin-top:5px;
+}
+
 .exam-card {
   background:white;
   padding:20px;
@@ -86,6 +102,7 @@ body {
 .exam-card h3 {
   color:var(--navy);
   margin:0 0 14px;
+  overflow-wrap:anywhere;
 }
 
 .details {
@@ -109,6 +126,7 @@ body {
 
 .detail strong {
   font-size:14px;
+  overflow-wrap:anywhere;
 }
 
 .status {
@@ -120,6 +138,11 @@ body {
   font-size:12px;
   font-weight:bold;
   margin-bottom:14px;
+}
+
+.status.generated {
+  background:#dcfce7;
+  color:#166534;
 }
 
 .actions {
@@ -144,7 +167,7 @@ body {
 
 .delete-btn {
   background:#fee2e2;
-  color:#b42318;
+  color:var(--red);
 }
 
 .message {
@@ -164,9 +187,7 @@ body {
 }
 
 @media(max-width:480px) {
-  .exam-card {
-    padding:16px;
-  }
+  .exam-card { padding:16px; }
 }
 </style>
 </head>
@@ -185,6 +206,11 @@ body {
     <a href="create-examination.html" class="new-btn">
       + CREATE EXAMINATION
     </a>
+  </div>
+
+  <div class="summary">
+    <strong id="examCount">0</strong>
+    <small>Jumla ya mitihani iliyohifadhiwa</small>
   </div>
 
   <div id="message" class="message">
@@ -215,13 +241,11 @@ import {
   collection,
   query,
   where,
-  orderBy,
   getDocs,
   deleteDoc,
   doc
 }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
 
 const firebaseConfig = {
   apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
@@ -238,31 +262,26 @@ const db = getFirestore(app);
 
 const examList = document.getElementById("examList");
 const message = document.getElementById("message");
+const examCount = document.getElementById("examCount");
 
 let currentUser = null;
-let authReady = false;
-
 
 onAuthStateChanged(auth, async (user) => {
-
   if (!user) {
     window.location.href = "index.html";
     return;
   }
 
   currentUser = user;
-  authReady = true;
-
   await loadExaminations();
-
 });
-
 
 async function loadExaminations() {
 
   message.style.display = "block";
   message.textContent = "Inapakia mitihani yako...";
   examList.innerHTML = "";
+  examCount.textContent = "0";
 
   try {
 
@@ -272,18 +291,6 @@ async function loadExaminations() {
     );
 
     const snapshot = await getDocs(examQuery);
-
-    message.style.display = "none";
-
-    if (snapshot.empty) {
-
-      message.style.display = "block";
-      message.textContent =
-        "Bado hujahifadhi mtihani wowote. Bonyeza CREATE EXAMINATION kuanza.";
-
-      return;
-
-    }
 
     const exams = snapshot.docs.map(item => ({
       id: item.id,
@@ -296,13 +303,24 @@ async function loadExaminations() {
       return timeB - timeA;
     });
 
+    examCount.textContent = exams.length;
+
+    if (exams.length === 0) {
+      message.style.display = "block";
+      message.textContent =
+        "Bado hujahifadhi mtihani wowote. Bonyeza CREATE EXAMINATION kuanza.";
+      return;
+    }
+
+    message.style.display = "none";
+
     exams.forEach(exam => {
 
       const card = document.createElement("div");
       card.className = "exam-card";
 
       const title = document.createElement("h3");
-      title.textContent = "📄 " + exam.title;
+      title.textContent = "📄 " + (exam.title || "Untitled Examination");
 
       const details = document.createElement("div");
       details.className = "details";
@@ -317,7 +335,6 @@ async function loadExaminations() {
       ];
 
       fields.forEach(([label,value]) => {
-
         const detail = document.createElement("div");
         detail.className = "detail";
 
@@ -329,22 +346,26 @@ async function loadExaminations() {
 
         detail.append(small,strong);
         details.appendChild(detail);
-
       });
 
       const status = document.createElement("div");
       status.className = "status";
-      status.textContent = "STATUS: " + (exam.status || "Draft");
+
+      const currentStatus = exam.status || "Draft";
+      status.textContent = "STATUS: " + currentStatus;
+
+      if (currentStatus.toLowerCase() === "generated") {
+        status.classList.add("generated");
+      }
 
       const actions = document.createElement("div");
       actions.className = "actions";
 
       const openButton = document.createElement("button");
       openButton.className = "open-btn";
-      openButton.textContent = "OPEN EXAMINATION";
+      openButton.textContent = "OPEN / EDIT EXAMINATION";
 
       openButton.addEventListener("click", () => {
-        sessionStorage.setItem("selectedExamId", exam.id);
         window.location.href =
           "create-examination.html?examId=" +
           encodeURIComponent(exam.id);
@@ -374,7 +395,10 @@ async function loadExaminations() {
 
           card.remove();
 
-          if (!examList.children.length) {
+          const remaining = examList.children.length;
+          examCount.textContent = remaining;
+
+          if (remaining === 0) {
             message.style.display = "block";
             message.textContent =
               "Bado hujahifadhi mtihani wowote.";
@@ -404,7 +428,6 @@ async function loadExaminations() {
       "Imeshindikana kupakia mitihani: " + error.message;
 
   }
-
 }
 
 </script>
