@@ -48,17 +48,33 @@ button{
   margin-top:12px;
 }
 .primary{background:#172b4d;color:white}
+.gold{background:#d6ad55;color:#101d35}
 .delete{background:#b42318;color:white}
 .back{background:#d6ad55;color:#101d35}
+.upload-box{
+  background:#f5f7fb;
+  border:1px dashed #9aa8bc;
+  padding:15px;
+  border-radius:9px;
+  margin:15px 0;
+}
 .note{
   border:1px solid #e0e5ed;
   padding:15px;
   border-radius:9px;
   margin-top:12px;
 }
-.note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.note p{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
 .meta{font-size:13px;color:#68758a}
-#message{margin-top:12px;font-weight:bold}
+#message,#uploadMessage{
+  margin-top:12px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+.small{font-size:13px;color:#64748b;line-height:1.5}
 </style>
 </head>
 
@@ -75,25 +91,53 @@ button{
     <button class="back" onclick="location.href='index.html'">
       ← Back to Dashboard
     </button>
+
     <h3>➕ Add New Notes</h3>
 
+    <div class="upload-box">
+      <h3>📂 Upload Notes from PDF or Word</h3>
+      <p class="small">
+        Chagua PDF au Word (DOCX) kutoka kwenye simu yako.
+        Mfumo utajaribu kusoma maandishi yaliyomo.
+      </p>
+
+      <label>Chagua File</label>
+      <input type="file" id="notesFile"
+        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+
+      <button class="gold" type="button" id="extractBtn">
+        READ FILE
+      </button>
+
+      <div id="uploadMessage"></div>
+    </div>
+
     <form id="notesForm">
+
       <label>Jina la Notes</label>
-      <input id="title" required placeholder="Mfano: Introduction to Algebra">
+      <input id="title" required
+        placeholder="Mfano: Introduction to Algebra">
 
       <label>Somo</label>
-      <input id="subject" required placeholder="Mfano: Mathematics">
+      <input id="subject" required
+        placeholder="Mfano: Mathematics">
 
       <label>Darasa</label>
-      <input id="className" required placeholder="Mfano: Form One">
+      <input id="className" required
+        placeholder="Mfano: Form One">
 
       <label>Maudhui ya Notes</label>
       <textarea id="content" required
-        placeholder="Bandika maandishi ya Notes zako hapa..."></textarea>
+        placeholder="Maandishi ya Notes yataonekana hapa baada ya kusoma PDF au Word. Unaweza pia kuandika mwenyewe."></textarea>
+
+      <p class="small">
+        Hakikisha maandishi yamesomwa vizuri kabla ya kuhifadhi.
+      </p>
 
       <button class="primary" type="submit" id="saveBtn">
         SAVE NOTES
       </button>
+
     </form>
 
     <div id="message"></div>
@@ -106,7 +150,14 @@ button{
 
 </div>
 
+<!-- PDF READER -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- WORD READER -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+
 <script type="module">
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
@@ -142,12 +193,124 @@ const db = getFirestore(app);
 
 const form = document.getElementById("notesForm");
 const message = document.getElementById("message");
+const uploadMessage = document.getElementById("uploadMessage");
 const notesList = document.getElementById("notesList");
 const saveBtn = document.getElementById("saveBtn");
+const extractBtn = document.getElementById("extractBtn");
+const fileInput = document.getElementById("notesFile");
 
 let currentUser = null;
 
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+// READ PDF OR WORD
+extractBtn.addEventListener("click", async () => {
+
+  const file = fileInput.files[0];
+
+  if (!file) {
+    uploadMessage.textContent = "Tafadhali chagua PDF au Word kwanza.";
+    return;
+  }
+
+  if (file.size > 15 * 1024 * 1024) {
+    uploadMessage.textContent = "File ni kubwa sana. Chagua file lisilozidi 15 MB.";
+    return;
+  }
+
+  extractBtn.disabled = true;
+  extractBtn.textContent = "INASOMA FILE...";
+  uploadMessage.textContent = "";
+
+  try {
+
+    const buffer = await file.arrayBuffer();
+    let extractedText = "";
+
+    if (file.name.toLowerCase().endsWith(".pdf")) {
+
+      if (!window.pdfjsLib) {
+        throw new Error("PDF reader haijapakia. Angalia internet kisha refresh.");
+      }
+
+      const pdf = await pdfjsLib.getDocument({
+        data: new Uint8Array(buffer)
+      }).promise;
+
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+
+        const page = await pdf.getPage(pageNumber);
+        const textContent = await page.getTextContent();
+
+        const pageText = textContent.items
+          .map(item => item.str)
+          .join(" ");
+
+        extractedText += "\n\nPAGE " + pageNumber + "\n" + pageText;
+      }
+
+    } else if (file.name.toLowerCase().endsWith(".docx")) {
+
+      if (!window.mammoth) {
+        throw new Error("Word reader haijapakia. Angalia internet kisha refresh.");
+      }
+
+      const result = await mammoth.extractRawText({
+        arrayBuffer: buffer
+      });
+
+      extractedText = result.value;
+
+    } else {
+
+      throw new Error("Aina ya file haijaruhusiwa. Tumia PDF au DOCX.");
+
+    }
+
+    extractedText = extractedText.trim();
+
+    if (!extractedText) {
+      throw new Error(
+        "Hakuna maandishi yaliyopatikana. Huenda PDF ni picha iliyoskanwa."
+      );
+    }
+
+    if (extractedText.length > 400000) {
+      throw new Error(
+        "Maandishi ni mengi sana kwa hifadhi moja. Gawa Notes katika sehemu ndogo."
+      );
+    }
+
+    document.getElementById("content").value = extractedText;
+
+    if (!document.getElementById("title").value) {
+      document.getElementById("title").value =
+        file.name.replace(/\.[^/.]+$/, "");
+    }
+
+    uploadMessage.textContent =
+      "Mafanikio! Maandishi yamesomwa. Kagua kisha jaza somo na darasa.";
+
+  } catch (error) {
+
+    console.error(error);
+    uploadMessage.textContent = "Imeshindikana kusoma file: " + error.message;
+
+  } finally {
+
+    extractBtn.disabled = false;
+    extractBtn.textContent = "READ FILE";
+
+  }
+
+});
+
+// CHECK LOGIN
 onAuthStateChanged(auth, async (user) => {
+
   if (!user) {
     location.href = "index.html";
     return;
@@ -155,9 +318,12 @@ onAuthStateChanged(auth, async (user) => {
 
   currentUser = user;
   await loadNotes();
+
 });
 
+// SAVE NOTES
 form.addEventListener("submit", async (e) => {
+
   e.preventDefault();
 
   if (!currentUser) return;
@@ -172,15 +338,17 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
-  if (content.length > 800000) {
-    message.textContent = "Maandishi ni marefu sana. Yapunguze.";
+  if (content.length > 400000) {
+    message.textContent = "Maandishi ni mengi sana. Gawa Notes katika sehemu ndogo.";
     return;
   }
 
   saveBtn.disabled = true;
   saveBtn.textContent = "INAHIFADHI...";
+  message.textContent = "";
 
   try {
+
     await addDoc(collection(db, "notes"), {
       ownerId: currentUser.uid,
       title,
@@ -191,28 +359,40 @@ form.addEventListener("submit", async (e) => {
     });
 
     form.reset();
+    fileInput.value = "";
+    uploadMessage.textContent = "";
     message.textContent = "Notes zimehifadhiwa kikamilifu!";
+
     await loadNotes();
 
   } catch (error) {
+
     console.error(error);
     message.textContent = "Imeshindikana kuhifadhi: " + error.message;
+
   } finally {
+
     saveBtn.disabled = false;
     saveBtn.textContent = "SAVE NOTES";
+
   }
+
 });
 
+// LOAD SAVED NOTES
 async function loadNotes() {
+
   notesList.textContent = "Inapakia Notes...";
 
   try {
+
     const q = query(
       collection(db, "notes"),
       where("ownerId", "==", currentUser.uid)
     );
 
     const snapshot = await getDocs(q);
+
     notesList.replaceChildren();
 
     if (snapshot.empty) {
@@ -221,6 +401,7 @@ async function loadNotes() {
     }
 
     snapshot.forEach((item) => {
+
       const data = item.data();
 
       const card = document.createElement("div");
@@ -241,25 +422,36 @@ async function loadNotes() {
       deleteBtn.textContent = "DELETE NOTES";
 
       deleteBtn.addEventListener("click", async () => {
+
         if (!confirm("Una uhakika unataka kufuta Notes hizi?")) return;
 
         try {
+
           await deleteDoc(doc(db, "notes", item.id));
           await loadNotes();
+
         } catch (error) {
+
           alert("Imeshindikana kufuta: " + error.message);
+
         }
+
       });
 
       card.append(heading, details, body, deleteBtn);
       notesList.appendChild(card);
+
     });
 
   } catch (error) {
+
     console.error(error);
     notesList.textContent = "Hitilafu: " + error.message;
+
   }
+
 }
+
 </script>
 
 </body>
