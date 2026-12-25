@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Banks | AI Examination Generator</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#eef2f7;
+  color:#172b4d;
+}
+header{
+  background:#101d35;
+  color:white;
+  padding:20px;
+}
+header h2{margin:0;color:#f3d994}
+header p{margin:8px 0 0;font-size:14px}
+.container{max-width:900px;margin:22px auto;padding:15px}
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:18px;
+  box-shadow:0 3px 12px #00000012;
+}
+h3{margin-top:0;color:#172b4d}
+label{display:block;margin:13px 0 6px;font-weight:bold}
+input,textarea,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccd3df;
+  border-radius:7px;
+  font-size:15px;
+  background:white;
+}
+textarea{min-height:190px;resize:vertical}
+button{
+  border:0;
+  border-radius:7px;
+  padding:12px 17px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:12px;
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.primary{background:#172b4d;color:white}
+.gold{background:#d6ad55;color:#101d35}
+.delete{background:#b42318;color:white}
+.back{background:#d6ad55;color:#101d35}
+.upload-box{
+  background:#f5f7fb;
+  border:1px dashed #9aa8bc;
+  padding:15px;
+  border-radius:9px;
+  margin:15px 0;
+}
+.question{
+  border:1px solid #e0e5ed;
+  padding:15px;
+  border-radius:9px;
+  margin-top:12px;
+}
+.question p{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.meta{font-size:13px;color:#68758a}
+.small{font-size:13px;color:#64748b;line-height:1.5}
+#message,#uploadMessage{
+  margin-top:12px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>AI EXAMINATION GENERATOR</h2>
+  <p>Question Banks - Teacher Academic Workspace</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <button class="back" onclick="location.href='index.html'">
+      ← Back to Dashboard
+    </button>
+
+    <h3>➕ Add Question Bank</h3>
+
+    <div class="upload-box">
+      <h3>📂 Import Questions from PDF or Word</h3>
+      <p class="small">
+        Chagua PDF au Word (DOCX). Mfumo utasoma maandishi
+        na kuyaweka kwenye sehemu ya maswali.
+      </p>
+
+      <label>Chagua File</label>
+      <input type="file" id="questionFile"
+        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+
+      <button class="gold" type="button" id="readBtn">
+        READ FILE
+      </button>
+
+      <div id="uploadMessage"></div>
+    </div>
+
+    <form id="questionForm">
+
+      <label>Jina la Question Bank</label>
+      <input id="title" required
+        placeholder="Mfano: Algebra Questions">
+
+      <label>Somo</label>
+      <input id="subject" required
+        placeholder="Mfano: Mathematics">
+
+      <label>Darasa</label>
+      <select id="className" required>
+        <option value="">Chagua darasa</option>
+        <option>Form One</option>
+        <option>Form Two</option>
+        <option>Form Three</option>
+        <option>Form Four</option>
+        <option>Form Five</option>
+        <option>Form Six</option>
+      </select>
+
+      <label>Maudhui ya Maswali</label>
+      <textarea id="content" required
+        placeholder="Andika au bandika maswali yako hapa..."></textarea>
+
+      <p class="small">
+        Unaweza kuweka maswali mengi kwenye Question Bank moja.
+        Hakikisha maandishi yamesomwa vizuri kabla ya kuhifadhi.
+      </p>
+
+      <button class="primary" type="submit" id="saveBtn">
+        SAVE QUESTION BANK
+      </button>
+
+    </form>
+
+    <div id="message"></div>
+  </div>
+
+  <div class="card">
+    <h3>📝 My Saved Question Banks</h3>
+    <div id="questionList">Inapakia...</div>
+  </div>
+
+</div>
+
+<!-- PDF READER -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- WORD READER -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  query,
+  where,
+  getDocs,
+  deleteDoc,
+  doc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
+  authDomain: "ai-examination-generator.firebaseapp.com",
+  projectId: "ai-examination-generator",
+  storageBucket: "ai-examination-generator.firebasestorage.app",
+  messagingSenderId: "1010454167533",
+  appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const form = document.getElementById("questionForm");
+const message = document.getElementById("message");
+const uploadMessage = document.getElementById("uploadMessage");
+const questionList = document.getElementById("questionList");
+const saveBtn = document.getElementById("saveBtn");
+const readBtn = document.getElementById("readBtn");
+const fileInput = document.getElementById("questionFile");
+
+let currentUser = null;
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+// READ PDF OR WORD
+readBtn.addEventListener("click", async () => {
+
+  const file = fileInput.files[0];
+
+  if (!file) {
+    uploadMessage.textContent = "Chagua PDF au Word kwanza.";
+    return;
+  }
+
+  if (file.size > 15 * 1024 * 1024) {
+    uploadMessage.textContent = "File lisizidi 15 MB.";
+    return;
+  }
+
+  readBtn.disabled = true;
+  readBtn.textContent = "INASOMA...";
+  uploadMessage.textContent = "";
+
+  try {
+
+    const buffer = await file.arrayBuffer();
+    let extractedText = "";
+
+    if (file.name.toLowerCase().endsWith(".pdf")) {
+
+      if (!window.pdfjsLib) {
+        throw new Error("PDF reader haijapakia. Angalia internet.");
+      }
+
+      const pdf = await pdfjsLib.getDocument({
+        data: new Uint8Array(buffer)
+      }).promise;
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+
+        const pageText = textContent.items
+          .map(item => item.str)
+          .join(" ");
+
+        extractedText += "\n\nPAGE " + i + "\n" + pageText;
+      }
+
+    } else if (file.name.toLowerCase().endsWith(".docx")) {
+
+      if (!window.mammoth) {
+        throw new Error("Word reader haijapakia. Angalia internet.");
+      }
+
+      const result = await mammoth.extractRawText({
+        arrayBuffer: buffer
+      });
+
+      extractedText = result.value;
+
+    } else {
+
+      throw new Error("Tumia PDF au Word DOCX pekee.");
+
+    }
+
+    extractedText = extractedText.trim();
+
+    if (!extractedText) {
+      throw new Error(
+        "Hakuna maandishi yaliyopatikana. Huenda PDF ni picha iliyoskanwa."
+      );
+    }
+
+    if (extractedText.length > 400000) {
+      throw new Error(
+        "Maandishi ni mengi sana. Gawa maswali katika sehemu ndogo."
+      );
+    }
+
+    document.getElementById("content").value = extractedText;
+
+    if (!document.getElementById("title").value) {
+      document.getElementById("title").value =
+        file.name.replace(/\.[^/.]+$/, "");
+    }
+
+    uploadMessage.textContent =
+      "Mafanikio! Maswali yamesomwa. Kagua kabla ya kuhifadhi.";
+
+  } catch (error) {
+
+    console.error(error);
+    uploadMessage.textContent =
+      "Imeshindikana kusoma file: " + error.message;
+
+  } finally {
+
+    readBtn.disabled = false;
+    readBtn.textContent = "READ FILE";
+
+  }
+
+});
+
+// CHECK LOGIN
+onAuthStateChanged(auth, async (user) => {
+
+  if (!user) {
+    location.href = "index.html";
+    return;
+  }
+
+  currentUser = user;
+  await loadQuestionBanks();
+
+});
+
+// SAVE QUESTION BANK
+form.addEventListener("submit", async (e) => {
+
+  e.preventDefault();
+
+  if (!currentUser) return;
+
+  const title = document.getElementById("title").value.trim();
+  const subject = document.getElementById("subject").value.trim();
+  const className = document.getElementById("className").value;
+  const content = document.getElementById("content").value.trim();
+
+  if (!title || !subject || !className || !content) {
+    message.textContent = "Jaza sehemu zote.";
+    return;
+  }
+
+  if (content.length > 400000) {
+    message.textContent =
+      "Maandishi ni mengi sana. Gawa maswali katika sehemu ndogo.";
+    return;
+  }
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = "INAHIFADHI...";
+  message.textContent = "";
+
+  try {
+
+    await addDoc(collection(db, "questionBanks"), {
+      ownerId: currentUser.uid,
+      title,
+      subject,
+      className,
+      content,
+      createdAt: serverTimestamp()
+    });
+
+    form.reset();
+    fileInput.value = "";
+    uploadMessage.textContent = "";
+    message.textContent =
+      "Question Bank imehifadhiwa kikamilifu!";
+
+    await loadQuestionBanks();
+
+  } catch (error) {
+
+    console.error(error);
+    message.textContent =
+      "Imeshindikana kuhifadhi: " + error.message;
+
+  } finally {
+
+    saveBtn.disabled = false;
+    saveBtn.textContent = "SAVE QUESTION BANK";
+
+  }
+
+});
+
+// LOAD QUESTION BANKS
+async function loadQuestionBanks() {
+
+  questionList.textContent = "Inapakia...";
+
+  try {
+
+    const q = query(
+      collection(db, "questionBanks"),
+      where("ownerId", "==", currentUser.uid)
+    );
+
+    const snapshot = await getDocs(q);
+
+    questionList.replaceChildren();
+
+    if (snapshot.empty) {
+      questionList.textContent =
+        "Bado hujahifadhi Question Bank yoyote.";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+
+      const data = item.data();
+
+      const card = document.createElement("div");
+      card.className = "question";
+
+      const heading = document.createElement("h3");
+      heading.textContent = data.title;
+
+      const details = document.createElement("div");
+      details.className = "meta";
+      details.textContent =
+        data.subject + " | " + data.className;
+
+      const body = document.createElement("p");
+      body.textContent = data.content;
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "delete";
+      deleteBtn.textContent = "DELETE QUESTION BANK";
+
+      deleteBtn.addEventListener("click", async () => {
+
+        if (!confirm(
+          "Una uhakika unataka kufuta Question Bank hii?"
+        )) return;
+
+        try {
+
+          await deleteDoc(
+            doc(db, "questionBanks", item.id)
+          );
+
+          await loadQuestionBanks();
+
+        } catch (error) {
+
+          alert("Imeshindikana kufuta: " + error.message);
+
+        }
+
+      });
+
+      card.append(heading, details, body, deleteBtn);
+      questionList.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error(error);
+    questionList.textContent =
+      "Hitilafu: " + error.message;
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
