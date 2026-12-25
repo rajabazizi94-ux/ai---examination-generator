@@ -8,111 +8,252 @@
 <title>AI Examination Generator</title>
 
 <style>
-* { box-sizing: border-box; }
+*{box-sizing:border-box}
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #eef2f7;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef2f7;
+ color:#26354a;
 }
 
-.container {
-  background: white;
-  width: 100%;
-  max-width: 430px;
-  padding: 28px 22px;
-  border-radius: 16px;
-  box-shadow: 0 5px 25px #0002;
+button{cursor:pointer}
+
+#authArea{
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
 }
 
-h1 {
-  color: #142b50;
-  text-align: center;
-  font-size: 24px;
+.auth-box{
+ background:white;
+ width:100%;
+ max-width:430px;
+ padding:28px 22px;
+ border-radius:16px;
+ box-shadow:0 5px 25px #0002;
 }
 
-.subtitle {
-  text-align: center;
-  color: #666;
-  margin-bottom: 25px;
+.brand{
+ color:#142b50;
+ text-align:center;
+ font-size:25px;
+ font-weight:bold;
 }
 
-.tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
+.subtitle{
+ text-align:center;
+ color:#777;
+ margin-bottom:25px;
 }
 
-.tabs button {
-  flex: 1;
-  padding: 12px;
-  border: none;
-  border-radius: 8px;
-  background: #e5eaf1;
-  color: #142b50;
-  font-weight: bold;
+.tabs{
+ display:flex;
+ gap:10px;
+ margin-bottom:20px;
 }
 
-.tabs button.active {
-  background: #142b50;
-  color: white;
+.tabs button{
+ flex:1;
+ padding:13px;
+ border:0;
+ border-radius:8px;
+ background:#e5eaf1;
+ color:#142b50;
+ font-weight:bold;
 }
 
-input {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0;
-  border: 1px solid #ccd3dd;
-  border-radius: 8px;
-  font-size: 15px;
+.tabs button.active{
+ background:#142b50;
+ color:white;
 }
 
-.main-btn {
-  width: 100%;
-  padding: 14px;
-  margin-top: 15px;
-  border: none;
-  border-radius: 8px;
-  background: #142b50;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
+input{
+ width:100%;
+ padding:14px;
+ margin:8px 0;
+ border:1px solid #ccd3dd;
+ border-radius:8px;
+ font-size:15px;
 }
 
-#message {
-  margin-top: 15px;
-  padding: 12px;
-  border-radius: 8px;
-  text-align: center;
-  display: none;
-  font-size: 14px;
+.main-btn{
+ width:100%;
+ padding:14px;
+ margin-top:15px;
+ border:0;
+ border-radius:8px;
+ background:#142b50;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
 }
 
-#dashboard {
-  display: none;
-  text-align: center;
+#message{
+ display:none;
+ padding:12px;
+ margin-top:15px;
+ border-radius:8px;
+ text-align:center;
+ font-size:14px;
+ overflow-wrap:anywhere;
 }
 
-.logout {
-  background: #b42318;
+/* DASHBOARD */
+
+#dashboard{
+ display:none;
+ min-height:100vh;
 }
 
+.topbar{
+ background:#101d35;
+ color:white;
+ padding:18px 22px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+ border-bottom:4px solid #d6ad55;
+}
+
+.logo{
+ font-size:19px;
+ font-weight:bold;
+}
+
+.logo span{color:#e3bd68}
+
+.user-area{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ font-size:13px;
+}
+
+.logout{
+ background:#b42318;
+ color:white;
+ border:0;
+ border-radius:7px;
+ padding:10px 15px;
+ font-weight:bold;
+}
+
+.content{
+ max-width:1150px;
+ margin:auto;
+ padding:25px 18px;
+}
+
+.welcome{
+ background:#142b50;
+ color:white;
+ padding:25px;
+ border-radius:13px;
+ border-left:5px solid #d6ad55;
+ margin-bottom:25px;
+}
+
+.welcome h2{
+ margin:0 0 10px;
+}
+
+.welcome p{
+ margin:5px 0;
+ color:#e5eaf1;
+}
+
+.section-title{
+ color:#142b50;
+ margin:25px 0 15px;
+}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:15px;
+}
+
+.card{
+ background:white;
+ padding:20px 15px;
+ border-radius:12px;
+ box-shadow:0 3px 12px #0000000c;
+ border-bottom:3px solid #d6ad55;
+ min-height:145px;
+}
+
+.card-icon{
+ font-size:30px;
+ margin-bottom:12px;
+}
+
+.card h3{
+ margin:0 0 8px;
+ color:#142b50;
+ font-size:17px;
+}
+
+.card p{
+ color:#777;
+ font-size:13px;
+ line-height:1.5;
+ margin:0;
+}
+
+.coming{
+ display:inline-block;
+ margin-top:12px;
+ background:#fff3cd;
+ color:#856404;
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:11px;
+}
+
+.account{
+ background:white;
+ padding:20px;
+ border-radius:12px;
+ box-shadow:0 3px 12px #0000000c;
+ line-height:1.8;
+}
+
+.account strong{color:#142b50}
+
+.footer{
+ text-align:center;
+ padding:25px;
+ color:#777;
+ font-size:12px;
+}
+
+@media(min-width:700px){
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:400px){
+ .topbar{padding:15px}
+ .logo{font-size:16px}
+ .user-area{width:100%;justify-content:space-between}
+ .cards{grid-template-columns:1fr}
+}
 </style>
 </head>
 
 <body>
 
-<div class="container">
-
-<h1>AI EXAMINATION GENERATOR</h1>
-<p class="subtitle">Secondary School Examination System</p>
+<!-- LOGIN AND REGISTRATION -->
 
 <div id="authArea">
+<div class="auth-box">
+
+<div class="brand">AI EXAMINATION<br>GENERATOR</div>
+<p class="subtitle">Secondary School Examination System</p>
 
 <div class="tabs">
 <button id="loginTab" class="active">LOGIN</button>
@@ -153,22 +294,98 @@ JISAJILI
 <div id="message"></div>
 
 </div>
+</div>
+
+<!-- TEACHER DASHBOARD -->
 
 <div id="dashboard">
-<h2>Karibu kwenye mfumo!</h2>
-<p id="teacherInfo"></p>
-<p>Usajili na Login umefanikiwa.</p>
 
-<button class="main-btn logout" id="logoutBtn">
-LOGOUT
-</button>
+<header class="topbar">
+<div class="logo">
+AI EXAMINATION <span>GENERATOR</span>
 </div>
+
+<div class="user-area">
+<span id="topTeacherName">Teacher</span>
+<button class="logout" id="logoutBtn">LOGOUT</button>
+</div>
+</header>
+
+<main class="content">
+
+<section class="welcome">
+<h2>Karibu, <span id="welcomeName">Teacher</span>!</h2>
+<p>Teacher Dashboard</p>
+<p>Simamia Notes, Question Banks na mitihani yako sehemu moja.</p>
+</section>
+
+<h2 class="section-title">My Academic Workspace</h2>
+
+<div class="cards">
+
+<div class="card">
+<div class="card-icon">📚</div>
+<h3>My Notes</h3>
+<p>Hifadhi na simamia Notes za masomo yako.</p>
+<span class="coming">Inakuja</span>
+</div>
+
+<div class="card">
+<div class="card-icon">📝</div>
+<h3>Question Banks</h3>
+<p>Hifadhi na simamia benki ya maswali.</p>
+<span class="coming">Inakuja</span>
+</div>
+
+<div class="card">
+<div class="card-icon">📄</div>
+<h3>Create Examination</h3>
+<p>Weka muundo wa mtihani na tengeneza maswali.</p>
+<span class="coming">Inakuja</span>
+</div>
+
+<div class="card">
+<div class="card-icon">📋</div>
+<h3>My Examinations</h3>
+<p>Angalia mitihani uliyotengeneza.</p>
+<span class="coming">Inakuja</span>
+</div>
+
+<div class="card">
+<div class="card-icon">👤</div>
+<h3>My Account</h3>
+<p>Angalia taarifa za akaunti yako ya ualimu.</p>
+<span class="coming">Inakuja</span>
+</div>
+
+<div class="card">
+<div class="card-icon">🤖</div>
+<h3>AI Exam Assistant</h3>
+<p>Msaidizi wa kutengeneza mitihani kwa kutumia materials zako.</p>
+<span class="coming">Inakuja</span>
+</div>
+
+</div>
+
+<h2 class="section-title">Teacher Account Information</h2>
+
+<div class="account">
+<div><strong>Jina:</strong> <span id="accountName"></span></div>
+<div><strong>Email:</strong> <span id="accountEmail"></span></div>
+<div><strong>Account Status:</strong> Active</div>
+</div>
+
+</main>
+
+<footer class="footer">
+AI Examination Generator © 2026
+</footer>
 
 </div>
 
 <script type="module">
 
-import { initializeApp }
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
@@ -189,12 +406,12 @@ import {
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
-  authDomain: "ai-examination-generator.firebaseapp.com",
-  projectId: "ai-examination-generator",
-  storageBucket: "ai-examination-generator.firebasestorage.app",
-  messagingSenderId: "1010454167533",
-  appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
+ apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
+ authDomain: "ai-examination-generator.firebaseapp.com",
+ projectId: "ai-examination-generator",
+ storageBucket: "ai-examination-generator.firebasestorage.app",
+ messagingSenderId: "1010454167533",
+ appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -203,119 +420,157 @@ const db = getFirestore(app);
 
 const loginTab = document.getElementById("loginTab");
 const registerTab = document.getElementById("registerTab");
-
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
-
 const message = document.getElementById("message");
 
-function showMessage(text, success = false) {
-  message.style.display = "block";
-  message.innerText = text;
-  message.style.background = success ? "#d1e7dd" : "#f8d7da";
-  message.style.color = success ? "#0f5132" : "#842029";
+let registrationInProgress = false;
+
+function showMessage(text,success=false){
+ message.style.display="block";
+ message.innerText=text;
+ message.style.background=success?"#d1e7dd":"#f8d7da";
+ message.style.color=success?"#0f5132":"#842029";
 }
 
-loginTab.onclick = () => {
-  loginForm.style.display = "block";
-  registerForm.style.display = "none";
-  loginTab.classList.add("active");
-  registerTab.classList.remove("active");
-  message.style.display = "none";
+function showLogin(){
+ document.getElementById("authArea").style.display="flex";
+ document.getElementById("dashboard").style.display="none";
+}
+
+function showDashboard(name,email){
+ document.getElementById("authArea").style.display="none";
+ document.getElementById("dashboard").style.display="block";
+
+ document.getElementById("welcomeName").innerText=name;
+ document.getElementById("topTeacherName").innerText=name;
+ document.getElementById("accountName").innerText=name;
+ document.getElementById("accountEmail").innerText=email;
+}
+
+loginTab.onclick=()=>{
+ loginForm.style.display="block";
+ registerForm.style.display="none";
+ loginTab.classList.add("active");
+ registerTab.classList.remove("active");
+ message.style.display="none";
 };
 
-registerTab.onclick = () => {
-  loginForm.style.display = "none";
-  registerForm.style.display = "block";
-  registerTab.classList.add("active");
-  loginTab.classList.remove("active");
-  message.style.display = "none";
+registerTab.onclick=()=>{
+ loginForm.style.display="none";
+ registerForm.style.display="block";
+ registerTab.classList.add("active");
+ loginTab.classList.remove("active");
+ message.style.display="none";
 };
 
-// TEACHER REGISTRATION
-document.getElementById("registerBtn").onclick = async () => {
-  const name = document.getElementById("teacherName").value.trim();
-  const email = document.getElementById("registerEmail").value.trim();
-  const password = document.getElementById("registerPassword").value;
+// REGISTRATION
 
-  if (!name || !email || !password) {
-    showMessage("Jaza taarifa zote tafadhali.");
+document.getElementById("registerBtn").onclick=async()=>{
+ const name=document.getElementById("teacherName").value.trim();
+ const email=document.getElementById("registerEmail").value.trim();
+ const password=document.getElementById("registerPassword").value;
+
+ if(!name||!email||!password){
+  showMessage("Jaza taarifa zote tafadhali.");
+  return;
+ }
+
+ if(password.length<6){
+  showMessage("Password iwe na herufi 6 au zaidi.");
+  return;
+ }
+
+ registrationInProgress=true;
+
+ try{
+  const result=await createUserWithEmailAndPassword(
+   auth,email,password
+  );
+
+  await setDoc(doc(db,"teachers",result.user.uid),{
+   name:name,
+   email:email,
+   createdAt:new Date(),
+   active:true
+  });
+
+  showDashboard(name,email);
+  showMessage("Usajili umefanikiwa!",true);
+
+ }catch(error){
+  showLogin();
+  showMessage("Usajili umeshindikana: "+error.message);
+ }finally{
+  registrationInProgress=false;
+ }
+};
+
+// LOGIN
+
+document.getElementById("loginBtn").onclick=async()=>{
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+
+ if(!email||!password){
+  showMessage("Ingiza email na password.");
+  return;
+ }
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){
+  showMessage("Login imeshindikana: "+error.message);
+ }
+};
+
+// AUTHENTICATION CHECK
+
+onAuthStateChanged(auth,async(user)=>{
+ if(registrationInProgress)return;
+
+ if(user){
+  try{
+   const teacherDoc=await getDoc(
+    doc(db,"teachers",user.uid)
+   );
+
+   if(!teacherDoc.exists()){
+    showLogin();
+    showMessage("Taarifa za mwalimu hazijapatikana.");
+    await signOut(auth);
     return;
-  }
+   }
 
-  if (password.length < 6) {
-    showMessage("Password lazima iwe na herufi 6 au zaidi.");
+   const teacher=teacherDoc.data();
+
+   if(teacher.active!==true){
+    showLogin();
+    showMessage("Akaunti hii haijawezeshwa.");
+    await signOut(auth);
     return;
+   }
+
+   showDashboard(teacher.name,user.email);
+
+  }catch(error){
+   showLogin();
+   showMessage("Hitilafu: "+error.message);
   }
 
-  try {
-    const result = await createUserWithEmailAndPassword(
-      auth, email, password
-    );
-
-    await setDoc(doc(db, "teachers", result.user.uid), {
-      name: name,
-      email: email,
-      createdAt: new Date(),
-      active: true
-    });
-
-    showMessage("Usajili umefanikiwa!", true);
-
-  } catch (error) {
-    showMessage("Imeshindikana: " + error.message);
-  }
-};
-
-// TEACHER LOGIN
-document.getElementById("loginBtn").onclick = async () => {
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-
-  if (!email || !password) {
-    showMessage("Ingiza email na password.");
-    return;
-  }
-
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (error) {
-    showMessage("Login imeshindikana: " + error.message);
-  }
-};
-
-// CHECK LOGIN STATUS
-onAuthStateChanged(auth, async (user) => {
-  if (user) {
-    try {
-      const teacherDoc = await getDoc(
-        doc(db, "teachers", user.uid)
-      );
-
-      if (!teacherDoc.exists()) {
-        showMessage("Taarifa za mwalimu hazijapatikana.");
-        await signOut(auth);
-        return;
-      }
-
-      document.getElementById("authArea").style.display = "none";
-      document.getElementById("dashboard").style.display = "block";
-
-      document.getElementById("teacherInfo").innerText =
-        teacherDoc.data().name + " (" + user.email + ")";
-
-    } catch (error) {
-      showMessage("Hitilafu: " + error.message);
-    }
-  } else {
-    document.getElementById("authArea").style.display = "block";
-    document.getElementById("dashboard").style.display = "none";
-  }
+ }else{
+  showLogin();
+ }
 });
 
 // LOGOUT
-document.getElementById("logoutBtn").onclick = async () => {
+
+document.getElementById("logoutBtn").onclick=async()=>{
+ try{
   await signOut(auth);
+ }catch(error){
+  alert("Logout imeshindikana: "+error.message);
+ }
 };
 
 </script>
