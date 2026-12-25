@@ -5,189 +5,427 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Question Banks | AI Examination Generator</title>
+<title>AI Examination Generator</title>
 
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#eef2f7;
-  color:#172b4d;
+:root {
+  --navy: #101d35;
+  --navy2: #172b4d;
+  --gold: #d6ad55;
+  --light: #eef2f7;
+  --white: #ffffff;
+  --text: #263449;
 }
-header{
-  background:#101d35;
-  color:white;
-  padding:20px;
+
+* {
+  box-sizing: border-box;
 }
-header h2{margin:0;color:#f3d994}
-header p{margin:8px 0 0;font-size:14px}
-.container{max-width:900px;margin:22px auto;padding:15px}
-.card{
-  background:white;
-  padding:20px;
-  border-radius:12px;
-  margin-bottom:18px;
-  box-shadow:0 3px 12px #00000012;
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--light);
+  color: var(--text);
 }
-h3{margin-top:0;color:#172b4d}
-label{display:block;margin:13px 0 6px;font-weight:bold}
-input,textarea,select{
-  width:100%;
-  padding:12px;
-  border:1px solid #ccd3df;
-  border-radius:7px;
-  font-size:15px;
-  background:white;
+
+button, input {
+  font-family: inherit;
 }
-textarea{min-height:190px;resize:vertical}
-button{
-  border:0;
-  border-radius:7px;
-  padding:12px 17px;
-  font-weight:bold;
-  cursor:pointer;
-  margin-top:12px;
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
 }
-button:disabled{opacity:.6;cursor:not-allowed}
-.primary{background:#172b4d;color:white}
-.gold{background:#d6ad55;color:#101d35}
-.delete{background:#b42318;color:white}
-.back{background:#d6ad55;color:#101d35}
-.upload-box{
-  background:#f5f7fb;
-  border:1px dashed #9aa8bc;
-  padding:15px;
-  border-radius:9px;
-  margin:15px 0;
+
+.auth-box {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  padding: 30px 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 35px rgba(0,0,0,0.25);
 }
-.question{
-  border:1px solid #e0e5ed;
-  padding:15px;
-  border-radius:9px;
-  margin-top:12px;
+
+.logo {
+  text-align: center;
+  margin-bottom: 25px;
 }
-.question p{
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+
+.logo h1 {
+  color: var(--navy);
+  font-size: 25px;
+  margin: 0 0 8px;
 }
-.meta{font-size:13px;color:#68758a}
-.small{font-size:13px;color:#64748b;line-height:1.5}
-#message,#uploadMessage{
-  margin-top:12px;
-  font-weight:bold;
-  overflow-wrap:anywhere;
+
+.logo p {
+  color: #777;
+  font-size: 14px;
+  margin: 0;
+}
+
+.auth-box h2 {
+  text-align: center;
+  color: var(--navy);
+  margin-bottom: 22px;
+}
+
+.field {
+  margin-bottom: 15px;
+}
+
+.field label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.field input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd3df;
+  border-radius: 7px;
+  font-size: 15px;
+  outline: none;
+}
+
+.field input:focus {
+  border-color: var(--gold);
+}
+
+.main-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.main-btn:hover {
+  background: var(--navy2);
+}
+
+.switch {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.switch a {
+  color: #b4872d;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.message {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 14px;
+  color: #b42318;
+  overflow-wrap: anywhere;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* DASHBOARD */
+
+.dashboard {
+  min-height: 100vh;
+}
+
+.topbar {
+  background: var(--navy);
+  color: white;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.topbar h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.logout-btn {
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.welcome {
+  background: white;
+  margin: 20px;
+  padding: 23px;
+  border-radius: 12px;
+  border-left: 5px solid var(--gold);
+}
+
+.welcome h2 {
+  color: var(--navy);
+  margin: 0 0 10px;
+}
+
+.welcome p {
+  margin: 5px 0;
+  color: #667085;
+  line-height: 1.5;
+}
+
+.workspace {
+  padding: 0 20px 30px;
+}
+
+.section-title {
+  color: var(--navy);
+  margin: 25px 0 17px;
+  font-size: 21px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 17px;
+}
+
+.tile {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+  border-bottom: 3px solid var(--gold);
+}
+
+.emoji {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.tile h3 {
+  color: var(--navy);
+  margin: 0 0 10px;
+}
+
+.tile p {
+  color: #667085;
+  line-height: 1.5;
+  font-size: 14px;
+  min-height: 42px;
+}
+
+.tile a {
+  display: inline-block;
+  background: var(--navy);
+  color: white;
+  padding: 11px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.tile a:hover {
+  background: var(--navy2);
+}
+
+.coming {
+  display: inline-block;
+  background: #edf0f4;
+  color: #667085;
+  padding: 9px 12px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+  font-size: 13px;
+}
+
+@media(max-width: 480px) {
+  .topbar h2 {
+    font-size: 17px;
+  }
+
+  .welcome {
+    margin: 13px;
+  }
+
+  .workspace {
+    padding: 0 13px 25px;
+  }
+
+  .auth-box {
+    padding: 25px 19px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h2>AI EXAMINATION GENERATOR</h2>
-  <p>Question Banks - Teacher Academic Workspace</p>
-</header>
+<!-- LOGIN PAGE -->
 
-<div class="container">
+<div class="auth-page" id="loginPage">
 
-  <div class="card">
-    <button class="back" onclick="location.href='index.html'">
-      ← Back to Dashboard
-    </button>
+  <div class="auth-box">
 
-    <h3>➕ Add Question Bank</h3>
-
-    <div class="upload-box">
-      <h3>📂 Import Questions from PDF or Word</h3>
-      <p class="small">
-        Chagua PDF au Word (DOCX). Mfumo utasoma maandishi
-        na kuyaweka kwenye sehemu ya maswali.
-      </p>
-
-      <label>Chagua File</label>
-      <input type="file" id="questionFile"
-        accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-
-      <button class="gold" type="button" id="readBtn">
-        READ FILE
-      </button>
-
-      <div id="uploadMessage"></div>
+    <div class="logo">
+      <h1>AI EXAMINATION GENERATOR</h1>
+      <p>Teacher Academic Workspace</p>
     </div>
 
-    <form id="questionForm">
+    <h2 id="formTitle">Teacher Login</h2>
 
-      <label>Jina la Question Bank</label>
-      <input id="title" required
-        placeholder="Mfano: Algebra Questions">
+    <div id="nameField" class="field hidden">
+      <label>Full Name</label>
+      <input type="text" id="teacherName" placeholder="Enter your full name">
+    </div>
 
-      <label>Somo</label>
-      <input id="subject" required
-        placeholder="Mfano: Mathematics">
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="email" placeholder="Enter your email">
+    </div>
 
-      <label>Darasa</label>
-      <select id="className" required>
-        <option value="">Chagua darasa</option>
-        <option>Form One</option>
-        <option>Form Two</option>
-        <option>Form Three</option>
-        <option>Form Four</option>
-        <option>Form Five</option>
-        <option>Form Six</option>
-      </select>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password">
+    </div>
 
-      <label>Maudhui ya Maswali</label>
-      <textarea id="content" required
-        placeholder="Andika au bandika maswali yako hapa..."></textarea>
+    <button class="main-btn" id="authButton" onclick="loginOrRegister()">
+      LOGIN
+    </button>
 
-      <p class="small">
-        Unaweza kuweka maswali mengi kwenye Question Bank moja.
-        Hakikisha maandishi yamesomwa vizuri kabla ya kuhifadhi.
-      </p>
+    <div class="switch">
+      <span id="switchText">Don't have an account?</span>
+      <a onclick="toggleAuth()" id="switchLink">Register Here</a>
+    </div>
 
-      <button class="primary" type="submit" id="saveBtn">
-        SAVE QUESTION BANK
-      </button>
+    <div class="message" id="authMessage"></div>
 
-    </form>
+  </div>
+</div>
 
-    <div id="message"></div>
+
+<!-- DASHBOARD -->
+
+<div class="dashboard hidden" id="dashboardPage">
+
+  <div class="topbar">
+    <h2>AI EXAMINATION GENERATOR</h2>
+    <button class="logout-btn" onclick="logout()">LOGOUT</button>
   </div>
 
-  <div class="card">
-    <h3>📝 My Saved Question Banks</h3>
-    <div id="questionList">Inapakia...</div>
+  <div class="welcome">
+    <h2>Karibu, <span id="displayName">Teacher</span>!</h2>
+    <p>Teacher Dashboard</p>
+    <p>Simamia Notes, Question Banks na mitihani yako sehemu moja.</p>
+    <p><strong>Account:</strong> <span id="displayEmail"></span></p>
+  </div>
+
+  <div class="workspace">
+
+    <h2 class="section-title">My Academic Workspace</h2>
+
+    <div class="tiles">
+
+      <div class="tile">
+        <div class="emoji">📚</div>
+        <h3>My Notes</h3>
+        <p>Hifadhi na simamia Notes za masomo yako.</p>
+        <a href="notes.html">OPEN MY NOTES</a>
+      </div>
+
+      <div class="tile">
+        <div class="emoji">📝</div>
+        <h3>Question Banks</h3>
+        <p>Hifadhi na simamia benki ya maswali.</p>
+        <a href="question-banks.html">OPEN QUESTION BANKS</a>
+      </div>
+
+      <div class="tile">
+        <div class="emoji">📄</div>
+        <h3>Create Examination</h3>
+        <p>Tengeneza mitihani kwa kutumia Notes na Question Banks zako.</p>
+        <span class="coming">INAKUJA</span>
+      </div>
+
+      <div class="tile">
+        <div class="emoji">📁</div>
+        <h3>My Examinations</h3>
+        <p>Angalia na simamia mitihani uliyotengeneza.</p>
+        <span class="coming">INAKUJA</span>
+      </div>
+
+      <div class="tile">
+        <div class="emoji">👤</div>
+        <h3>My Account</h3>
+        <p>Angalia taarifa za akaunti yako ya ualimu.</p>
+        <span class="coming">INAKUJA</span>
+      </div>
+
+      <div class="tile">
+        <div class="emoji">🤖</div>
+        <h3>AI Exam Assistant</h3>
+        <p>Msaidizi wa AI wa kutengeneza mitihani kutoka kwenye materials zako.</p>
+        <span class="coming">INAKUJA</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    AI Examination Generator | Teacher Academic Workspace
   </div>
 
 </div>
 
-<!-- PDF READER -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
-<!-- WORD READER -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
 
 <script type="module">
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
   getAuth,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
   getFirestore,
-  collection,
-  addDoc,
-  query,
-  where,
-  getDocs,
-  deleteDoc,
   doc,
+  setDoc,
+  getDoc,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
 
 const firebaseConfig = {
   apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
@@ -198,282 +436,157 @@ const firebaseConfig = {
   appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
 };
 
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const form = document.getElementById("questionForm");
-const message = document.getElementById("message");
-const uploadMessage = document.getElementById("uploadMessage");
-const questionList = document.getElementById("questionList");
-const saveBtn = document.getElementById("saveBtn");
-const readBtn = document.getElementById("readBtn");
-const fileInput = document.getElementById("questionFile");
+let isRegister = false;
 
-let currentUser = null;
 
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-}
+window.toggleAuth = function() {
 
-// READ PDF OR WORD
-readBtn.addEventListener("click", async () => {
+  isRegister = !isRegister;
 
-  const file = fileInput.files[0];
+  document.getElementById("nameField")
+    .classList.toggle("hidden", !isRegister);
 
-  if (!file) {
-    uploadMessage.textContent = "Chagua PDF au Word kwanza.";
+  document.getElementById("formTitle").textContent =
+    isRegister ? "Teacher Registration" : "Teacher Login";
+
+  document.getElementById("authButton").textContent =
+    isRegister ? "CREATE ACCOUNT" : "LOGIN";
+
+  document.getElementById("switchText").textContent =
+    isRegister ? "Already have an account?" : "Don't have an account?";
+
+  document.getElementById("switchLink").textContent =
+    isRegister ? "Login Here" : "Register Here";
+
+  document.getElementById("authMessage").textContent = "";
+
+};
+
+
+window.loginOrRegister = async function() {
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const name = document.getElementById("teacherName").value.trim();
+
+  const message = document.getElementById("authMessage");
+  const button = document.getElementById("authButton");
+
+  message.style.color = "#b42318";
+
+  if (!email || !password) {
+    message.textContent = "Tafadhali jaza Email na Password.";
     return;
   }
 
-  if (file.size > 15 * 1024 * 1024) {
-    uploadMessage.textContent = "File lisizidi 15 MB.";
+  if (password.length < 6) {
+    message.textContent = "Password iwe na herufi au namba zisizopungua 6.";
     return;
   }
 
-  readBtn.disabled = true;
-  readBtn.textContent = "INASOMA...";
-  uploadMessage.textContent = "";
+  if (isRegister && !name) {
+    message.textContent = "Tafadhali ingiza jina lako.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
 
   try {
 
-    const buffer = await file.arrayBuffer();
-    let extractedText = "";
+    if (isRegister) {
 
-    if (file.name.toLowerCase().endsWith(".pdf")) {
+      const userCredential =
+        await createUserWithEmailAndPassword(auth, email, password);
 
-      if (!window.pdfjsLib) {
-        throw new Error("PDF reader haijapakia. Angalia internet.");
-      }
-
-      const pdf = await pdfjsLib.getDocument({
-        data: new Uint8Array(buffer)
-      }).promise;
-
-      for (let i = 1; i <= pdf.numPages; i++) {
-
-        const page = await pdf.getPage(i);
-        const textContent = await page.getTextContent();
-
-        const pageText = textContent.items
-          .map(item => item.str)
-          .join(" ");
-
-        extractedText += "\n\nPAGE " + i + "\n" + pageText;
-      }
-
-    } else if (file.name.toLowerCase().endsWith(".docx")) {
-
-      if (!window.mammoth) {
-        throw new Error("Word reader haijapakia. Angalia internet.");
-      }
-
-      const result = await mammoth.extractRawText({
-        arrayBuffer: buffer
+      await setDoc(doc(db, "teachers", userCredential.user.uid), {
+        name: name,
+        email: email,
+        createdAt: serverTimestamp(),
+        active: true
       });
 
-      extractedText = result.value;
+      message.style.color = "green";
+      message.textContent = "Account imefunguliwa kikamilifu.";
 
     } else {
 
-      throw new Error("Tumia PDF au Word DOCX pekee.");
+      await signInWithEmailAndPassword(auth, email, password);
 
     }
-
-    extractedText = extractedText.trim();
-
-    if (!extractedText) {
-      throw new Error(
-        "Hakuna maandishi yaliyopatikana. Huenda PDF ni picha iliyoskanwa."
-      );
-    }
-
-    if (extractedText.length > 400000) {
-      throw new Error(
-        "Maandishi ni mengi sana. Gawa maswali katika sehemu ndogo."
-      );
-    }
-
-    document.getElementById("content").value = extractedText;
-
-    if (!document.getElementById("title").value) {
-      document.getElementById("title").value =
-        file.name.replace(/\.[^/.]+$/, "");
-    }
-
-    uploadMessage.textContent =
-      "Mafanikio! Maswali yamesomwa. Kagua kabla ya kuhifadhi.";
 
   } catch (error) {
 
-    console.error(error);
-    uploadMessage.textContent =
-      "Imeshindikana kusoma file: " + error.message;
+    message.textContent = error.message;
 
   } finally {
 
-    readBtn.disabled = false;
-    readBtn.textContent = "READ FILE";
+    button.disabled = false;
+    button.textContent = isRegister ? "CREATE ACCOUNT" : "LOGIN";
 
   }
 
-});
+};
 
-// CHECK LOGIN
+
 onAuthStateChanged(auth, async (user) => {
 
-  if (!user) {
-    location.href = "index.html";
-    return;
-  }
+  if (user) {
 
-  currentUser = user;
-  await loadQuestionBanks();
+    try {
 
-});
+      const teacherRef = doc(db, "teachers", user.uid);
+      const teacherSnap = await getDoc(teacherRef);
 
-// SAVE QUESTION BANK
-form.addEventListener("submit", async (e) => {
+      if (!teacherSnap.exists()) {
+        document.getElementById("authMessage").textContent =
+          "Taarifa za akaunti hazijapatikana.";
+        await signOut(auth);
+        return;
+      }
 
-  e.preventDefault();
+      const teacher = teacherSnap.data();
 
-  if (!currentUser) return;
+      document.getElementById("displayName").textContent =
+        teacher.name || "Teacher";
 
-  const title = document.getElementById("title").value.trim();
-  const subject = document.getElementById("subject").value.trim();
-  const className = document.getElementById("className").value;
-  const content = document.getElementById("content").value.trim();
+      document.getElementById("displayEmail").textContent =
+        teacher.email || user.email;
 
-  if (!title || !subject || !className || !content) {
-    message.textContent = "Jaza sehemu zote.";
-    return;
-  }
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("dashboardPage").classList.remove("hidden");
 
-  if (content.length > 400000) {
-    message.textContent =
-      "Maandishi ni mengi sana. Gawa maswali katika sehemu ndogo.";
-    return;
-  }
+    } catch (error) {
 
-  saveBtn.disabled = true;
-  saveBtn.textContent = "INAHIFADHI...";
-  message.textContent = "";
+      document.getElementById("authMessage").textContent =
+        "Imeshindikana kupakia taarifa: " + error.message;
 
-  try {
-
-    await addDoc(collection(db, "questionBanks"), {
-      ownerId: currentUser.uid,
-      title,
-      subject,
-      className,
-      content,
-      createdAt: serverTimestamp()
-    });
-
-    form.reset();
-    fileInput.value = "";
-    uploadMessage.textContent = "";
-    message.textContent =
-      "Question Bank imehifadhiwa kikamilifu!";
-
-    await loadQuestionBanks();
-
-  } catch (error) {
-
-    console.error(error);
-    message.textContent =
-      "Imeshindikana kuhifadhi: " + error.message;
-
-  } finally {
-
-    saveBtn.disabled = false;
-    saveBtn.textContent = "SAVE QUESTION BANK";
-
-  }
-
-});
-
-// LOAD QUESTION BANKS
-async function loadQuestionBanks() {
-
-  questionList.textContent = "Inapakia...";
-
-  try {
-
-    const q = query(
-      collection(db, "questionBanks"),
-      where("ownerId", "==", currentUser.uid)
-    );
-
-    const snapshot = await getDocs(q);
-
-    questionList.replaceChildren();
-
-    if (snapshot.empty) {
-      questionList.textContent =
-        "Bado hujahifadhi Question Bank yoyote.";
-      return;
     }
 
-    snapshot.forEach((item) => {
+  } else {
 
-      const data = item.data();
-
-      const card = document.createElement("div");
-      card.className = "question";
-
-      const heading = document.createElement("h3");
-      heading.textContent = data.title;
-
-      const details = document.createElement("div");
-      details.className = "meta";
-      details.textContent =
-        data.subject + " | " + data.className;
-
-      const body = document.createElement("p");
-      body.textContent = data.content;
-
-      const deleteBtn = document.createElement("button");
-      deleteBtn.className = "delete";
-      deleteBtn.textContent = "DELETE QUESTION BANK";
-
-      deleteBtn.addEventListener("click", async () => {
-
-        if (!confirm(
-          "Una uhakika unataka kufuta Question Bank hii?"
-        )) return;
-
-        try {
-
-          await deleteDoc(
-            doc(db, "questionBanks", item.id)
-          );
-
-          await loadQuestionBanks();
-
-        } catch (error) {
-
-          alert("Imeshindikana kufuta: " + error.message);
-
-        }
-
-      });
-
-      card.append(heading, details, body, deleteBtn);
-      questionList.appendChild(card);
-
-    });
-
-  } catch (error) {
-
-    console.error(error);
-    questionList.textContent =
-      "Hitilafu: " + error.message;
+    document.getElementById("dashboardPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
 
   }
 
-}
+});
+
+
+window.logout = async function() {
+
+  try {
+    await signOut(auth);
+  } catch (error) {
+    alert("Logout imeshindikana: " + error.message);
+  }
+
+};
 
 </script>
 
