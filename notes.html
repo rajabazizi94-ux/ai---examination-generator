@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Notes | AI Examination Generator</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#eef2f7;
+  color:#172b4d;
+}
+header{
+  background:#101d35;
+  color:white;
+  padding:20px;
+}
+header h2{margin:0;color:#f3d994}
+header p{margin:8px 0 0;font-size:14px}
+.container{max-width:850px;margin:22px auto;padding:15px}
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:18px;
+  box-shadow:0 3px 12px #00000012;
+}
+h3{margin-top:0;color:#172b4d}
+label{display:block;margin:13px 0 6px;font-weight:bold}
+input,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccd3df;
+  border-radius:7px;
+  font-size:15px;
+}
+textarea{min-height:180px;resize:vertical}
+button{
+  border:0;
+  border-radius:7px;
+  padding:12px 17px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:12px;
+}
+.primary{background:#172b4d;color:white}
+.delete{background:#b42318;color:white}
+.back{background:#d6ad55;color:#101d35}
+.note{
+  border:1px solid #e0e5ed;
+  padding:15px;
+  border-radius:9px;
+  margin-top:12px;
+}
+.note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:13px;color:#68758a}
+#message{margin-top:12px;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>AI EXAMINATION GENERATOR</h2>
+  <p>My Notes - Teacher Academic Workspace</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <button class="back" onclick="location.href='index.html'">
+      ← Back to Dashboard
+    </button>
+    <h3>➕ Add New Notes</h3>
+
+    <form id="notesForm">
+      <label>Jina la Notes</label>
+      <input id="title" required placeholder="Mfano: Introduction to Algebra">
+
+      <label>Somo</label>
+      <input id="subject" required placeholder="Mfano: Mathematics">
+
+      <label>Darasa</label>
+      <input id="className" required placeholder="Mfano: Form One">
+
+      <label>Maudhui ya Notes</label>
+      <textarea id="content" required
+        placeholder="Bandika maandishi ya Notes zako hapa..."></textarea>
+
+      <button class="primary" type="submit" id="saveBtn">
+        SAVE NOTES
+      </button>
+    </form>
+
+    <div id="message"></div>
+  </div>
+
+  <div class="card">
+    <h3>📚 My Saved Notes</h3>
+    <div id="notesList">Inapakia Notes...</div>
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  query,
+  where,
+  getDocs,
+  deleteDoc,
+  doc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
+  authDomain: "ai-examination-generator.firebaseapp.com",
+  projectId: "ai-examination-generator",
+  storageBucket: "ai-examination-generator.firebasestorage.app",
+  messagingSenderId: "1010454167533",
+  appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const form = document.getElementById("notesForm");
+const message = document.getElementById("message");
+const notesList = document.getElementById("notesList");
+const saveBtn = document.getElementById("saveBtn");
+
+let currentUser = null;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    location.href = "index.html";
+    return;
+  }
+
+  currentUser = user;
+  await loadNotes();
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!currentUser) return;
+
+  const title = document.getElementById("title").value.trim();
+  const subject = document.getElementById("subject").value.trim();
+  const className = document.getElementById("className").value.trim();
+  const content = document.getElementById("content").value.trim();
+
+  if (!title || !subject || !className || !content) {
+    message.textContent = "Jaza sehemu zote.";
+    return;
+  }
+
+  if (content.length > 800000) {
+    message.textContent = "Maandishi ni marefu sana. Yapunguze.";
+    return;
+  }
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = "INAHIFADHI...";
+
+  try {
+    await addDoc(collection(db, "notes"), {
+      ownerId: currentUser.uid,
+      title,
+      subject,
+      className,
+      content,
+      createdAt: serverTimestamp()
+    });
+
+    form.reset();
+    message.textContent = "Notes zimehifadhiwa kikamilifu!";
+    await loadNotes();
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Imeshindikana kuhifadhi: " + error.message;
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "SAVE NOTES";
+  }
+});
+
+async function loadNotes() {
+  notesList.textContent = "Inapakia Notes...";
+
+  try {
+    const q = query(
+      collection(db, "notes"),
+      where("ownerId", "==", currentUser.uid)
+    );
+
+    const snapshot = await getDocs(q);
+    notesList.replaceChildren();
+
+    if (snapshot.empty) {
+      notesList.textContent = "Bado hujahifadhi Notes yoyote.";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const data = item.data();
+
+      const card = document.createElement("div");
+      card.className = "note";
+
+      const heading = document.createElement("h3");
+      heading.textContent = data.title;
+
+      const details = document.createElement("div");
+      details.className = "meta";
+      details.textContent = data.subject + " | " + data.className;
+
+      const body = document.createElement("p");
+      body.textContent = data.content;
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "delete";
+      deleteBtn.textContent = "DELETE NOTES";
+
+      deleteBtn.addEventListener("click", async () => {
+        if (!confirm("Una uhakika unataka kufuta Notes hizi?")) return;
+
+        try {
+          await deleteDoc(doc(db, "notes", item.id));
+          await loadNotes();
+        } catch (error) {
+          alert("Imeshindikana kufuta: " + error.message);
+        }
+      });
+
+      card.append(heading, details, body, deleteBtn);
+      notesList.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    notesList.textContent = "Hitilafu: " + error.message;
+  }
+}
+</script>
+
+</body>
+</html>
