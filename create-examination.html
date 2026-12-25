@@ -12,7 +12,6 @@
   --navy2:#172b4d;
   --gold:#d6ad55;
   --light:#eef2f7;
-  --white:#fff;
 }
 
 * {
@@ -100,7 +99,12 @@ button {
   cursor:pointer;
 }
 
-button:hover {
+button:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+button:hover:not(:disabled) {
   background:var(--navy2);
 }
 
@@ -118,6 +122,7 @@ button:hover {
   margin-top:15px;
   font-size:14px;
   line-height:1.5;
+  overflow-wrap:anywhere;
 }
 
 .footer {
@@ -151,9 +156,10 @@ button:hover {
 <p>Weka taarifa za msingi za mtihani wako.</p>
 
 <div class="notice">
-<strong>TAARIFA:</strong><br>
-Katika hatua hii tunakusanya muundo wa mtihani.
-Hatua inayofuata itaunganisha Notes na Question Banks zako.
+<strong>TAARIFA MUHIMU:</strong><br>
+Hifadhi taarifa za msingi za mtihani hapa.
+Baadaye tutaunganisha Notes na Question Banks zako
+ili kutengeneza maswali kwa kutumia materials zako pekee.
 </div>
 
 <form id="examForm">
@@ -201,22 +207,27 @@ required>
 <div class="field">
 <label>Duration (Minutes)</label>
 <input type="number" id="duration"
-min="1" placeholder="Mfano: 120" required>
+min="1" step="1"
+placeholder="Mfano: 120" required>
 </div>
 
 <div class="field">
 <label>Total Marks</label>
 <input type="number" id="totalMarks"
-min="1" placeholder="Mfano: 100" required>
+min="1" step="1"
+placeholder="Mfano: 100" required>
 </div>
 
 <div class="field">
 <label>Academic Year</label>
 <input type="number" id="academicYear"
-min="2020" max="2100" placeholder="Mfano: 2026" required>
+min="2020" max="2100"
+placeholder="Mfano: 2026" required>
 </div>
 
-<button type="submit">SAVE EXAMINATION DETAILS</button>
+<button type="submit" id="saveButton">
+SAVE EXAMINATION DETAILS
+</button>
 
 </form>
 
@@ -231,20 +242,23 @@ AI Examination Generator | Teacher Academic Workspace
 
 <script type="module">
 
-import { initializeApp, getApp }
+import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
-getAuth,
-onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  getAuth,
+  onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
-getFirestore,
-collection,
-addDoc,
-serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  getFirestore,
+  collection,
+  addDoc,
+  serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
 
 const firebaseConfig = {
   apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
@@ -255,56 +269,113 @@ const firebaseConfig = {
   appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
 };
 
-const app = getApp();
+
+// FIREBASE INITIALIZATION
+
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
+let authReady = false;
+
+
+// CHECK TEACHER LOGIN
 
 onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    window.location.href = "index.html";
-    return;
-  }
 
   currentUser = user;
+  authReady = true;
+
+  if (!user) {
+    window.location.href = "index.html";
+  }
+
 });
 
-document.getElementById("examForm").addEventListener("submit",
-async function(e) {
+
+// SAVE EXAMINATION DETAILS
+
+document.getElementById("examForm")
+.addEventListener("submit", async function(e) {
 
   e.preventDefault();
 
   const message = document.getElementById("message");
-  const button = this.querySelector("button");
+  const button = document.getElementById("saveButton");
+
+  message.style.color = "#b42318";
+
+  if (!authReady) {
+    message.textContent = "Subiri mfumo uthibitishe akaunti yako.";
+    return;
+  }
 
   if (!currentUser) {
-    message.textContent = "Subiri akaunti ithibitishwe.";
+    message.textContent = "Tafadhali ingia kwenye akaunti yako kwanza.";
     return;
   }
 
   const examData = {
+
     ownerId: currentUser.uid,
-    title: document.getElementById("examTitle").value.trim(),
-    subject: document.getElementById("subject").value.trim(),
-    className: document.getElementById("className").value,
-    examType: document.getElementById("examType").value,
-    duration: Number(document.getElementById("duration").value),
-    totalMarks: Number(document.getElementById("totalMarks").value),
-    academicYear: Number(document.getElementById("academicYear").value),
+
+    title: document.getElementById("examTitle")
+      .value.trim(),
+
+    subject: document.getElementById("subject")
+      .value.trim(),
+
+    className: document.getElementById("className")
+      .value,
+
+    examType: document.getElementById("examType")
+      .value,
+
+    duration: Number(
+      document.getElementById("duration").value
+    ),
+
+    totalMarks: Number(
+      document.getElementById("totalMarks").value
+    ),
+
+    academicYear: Number(
+      document.getElementById("academicYear").value
+    ),
+
     status: "Draft",
+
     createdAt: serverTimestamp()
+
   };
 
-  if (!examData.title || !examData.subject ||
-      examData.duration <= 0 || examData.totalMarks <= 0) {
-    message.style.color = "red";
-    message.textContent = "Tafadhali jaza taarifa zote kwa usahihi.";
+
+  if (
+    !examData.title ||
+    !examData.subject ||
+    !examData.className ||
+    !examData.examType ||
+    !Number.isInteger(examData.duration) ||
+    !Number.isInteger(examData.totalMarks) ||
+    !Number.isInteger(examData.academicYear) ||
+    examData.duration <= 0 ||
+    examData.totalMarks <= 0
+  ) {
+
+    message.textContent =
+      "Tafadhali jaza taarifa zote kwa usahihi.";
+
     return;
+
   }
+
 
   button.disabled = true;
   button.textContent = "SAVING...";
+
+  message.textContent = "";
+
 
   try {
 
@@ -314,18 +385,34 @@ async function(e) {
     );
 
     message.style.color = "green";
+
     message.textContent =
-      "Taarifa za mtihani zimehifadhiwa kikamilifu. ID: " + docRef.id;
+      "Hongera! Taarifa za mtihani zimehifadhiwa. Examination ID: "
+      + docRef.id;
 
     this.reset();
 
-  } catch(error) {
+  }
+
+  catch(error) {
 
     message.style.color = "red";
-    message.textContent =
-      "Imeshindikana kuhifadhi: " + error.message;
 
-  } finally {
+    if (error.code === "permission-denied") {
+
+      message.textContent =
+        "Firebase imekataa ruhusa ya kuhifadhi. Tunahitaji kuweka Firestore Rules za examinations.";
+
+    } else {
+
+      message.textContent =
+        "Imeshindikana kuhifadhi: " + error.message;
+
+    }
+
+  }
+
+  finally {
 
     button.disabled = false;
     button.textContent = "SAVE EXAMINATION DETAILS";
