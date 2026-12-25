@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Examination | AI Examination Generator</title>
+
+<style>
+:root {
+  --navy:#101d35;
+  --navy2:#172b4d;
+  --gold:#d6ad55;
+  --light:#eef2f7;
+  --white:#fff;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:#263449;
+}
+
+.header {
+  background:var(--navy);
+  color:white;
+  padding:18px;
+}
+
+.header h2 {
+  margin:0;
+  font-size:20px;
+}
+
+.back {
+  display:inline-block;
+  color:white;
+  text-decoration:none;
+  margin-top:12px;
+  font-size:14px;
+}
+
+.container {
+  max-width:850px;
+  margin:25px auto;
+  padding:0 15px;
+}
+
+.card {
+  background:white;
+  padding:23px;
+  border-radius:12px;
+  box-shadow:0 3px 12px rgba(0,0,0,.06);
+}
+
+.card h2 {
+  color:var(--navy);
+  margin-top:0;
+}
+
+.field {
+  margin-bottom:18px;
+}
+
+label {
+  display:block;
+  font-weight:bold;
+  margin-bottom:8px;
+  font-size:14px;
+}
+
+input,select {
+  width:100%;
+  padding:13px;
+  border:1px solid #ccd3df;
+  border-radius:7px;
+  font-size:15px;
+  background:white;
+}
+
+input:focus,select:focus {
+  outline:none;
+  border-color:var(--gold);
+}
+
+button {
+  background:var(--navy);
+  color:white;
+  padding:14px;
+  border:0;
+  border-radius:7px;
+  font-weight:bold;
+  width:100%;
+  font-size:15px;
+  cursor:pointer;
+}
+
+button:hover {
+  background:var(--navy2);
+}
+
+.notice {
+  background:#fff8e7;
+  border-left:4px solid var(--gold);
+  padding:13px;
+  border-radius:5px;
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:20px;
+}
+
+.message {
+  margin-top:15px;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.footer {
+  text-align:center;
+  color:#777;
+  padding:20px;
+  font-size:13px;
+}
+
+@media(max-width:480px) {
+  .card {
+    padding:18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>AI EXAMINATION GENERATOR</h2>
+  <a class="back" href="index.html">← Back to Dashboard</a>
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<h2>📄 Create New Examination</h2>
+
+<p>Weka taarifa za msingi za mtihani wako.</p>
+
+<div class="notice">
+<strong>TAARIFA:</strong><br>
+Katika hatua hii tunakusanya muundo wa mtihani.
+Hatua inayofuata itaunganisha Notes na Question Banks zako.
+</div>
+
+<form id="examForm">
+
+<div class="field">
+<label>Examination Title</label>
+<input type="text" id="examTitle"
+placeholder="Mfano: Mathematics Terminal Examination"
+required>
+</div>
+
+<div class="field">
+<label>Subject</label>
+<input type="text" id="subject"
+placeholder="Mfano: Mathematics"
+required>
+</div>
+
+<div class="field">
+<label>Class</label>
+<select id="className" required>
+<option value="">Chagua darasa</option>
+<option>Form One</option>
+<option>Form Two</option>
+<option>Form Three</option>
+<option>Form Four</option>
+<option>Form Five</option>
+<option>Form Six</option>
+</select>
+</div>
+
+<div class="field">
+<label>Examination Type</label>
+<select id="examType" required>
+<option value="">Chagua aina ya mtihani</option>
+<option>Monthly Test</option>
+<option>Mid-Term Examination</option>
+<option>Terminal Examination</option>
+<option>Annual Examination</option>
+<option>Mock Examination</option>
+<option>Final Examination</option>
+</select>
+</div>
+
+<div class="field">
+<label>Duration (Minutes)</label>
+<input type="number" id="duration"
+min="1" placeholder="Mfano: 120" required>
+</div>
+
+<div class="field">
+<label>Total Marks</label>
+<input type="number" id="totalMarks"
+min="1" placeholder="Mfano: 100" required>
+</div>
+
+<div class="field">
+<label>Academic Year</label>
+<input type="number" id="academicYear"
+min="2020" max="2100" placeholder="Mfano: 2026" required>
+</div>
+
+<button type="submit">SAVE EXAMINATION DETAILS</button>
+
+</form>
+
+<div class="message" id="message"></div>
+
+</div>
+</div>
+
+<div class="footer">
+AI Examination Generator | Teacher Academic Workspace
+</div>
+
+<script type="module">
+
+import { initializeApp, getApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+getAuth,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+addDoc,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA7T2dU7jW1aq23WLJRSiZ8l8D8N4ZgnYY",
+  authDomain: "ai-examination-generator.firebaseapp.com",
+  projectId: "ai-examination-generator",
+  storageBucket: "ai-examination-generator.firebasestorage.app",
+  messagingSenderId: "1010454167533",
+  appId: "1:1010454167533:web:efde66b8d991b606d3f1e4"
+};
+
+const app = getApp();
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  currentUser = user;
+});
+
+document.getElementById("examForm").addEventListener("submit",
+async function(e) {
+
+  e.preventDefault();
+
+  const message = document.getElementById("message");
+  const button = this.querySelector("button");
+
+  if (!currentUser) {
+    message.textContent = "Subiri akaunti ithibitishwe.";
+    return;
+  }
+
+  const examData = {
+    ownerId: currentUser.uid,
+    title: document.getElementById("examTitle").value.trim(),
+    subject: document.getElementById("subject").value.trim(),
+    className: document.getElementById("className").value,
+    examType: document.getElementById("examType").value,
+    duration: Number(document.getElementById("duration").value),
+    totalMarks: Number(document.getElementById("totalMarks").value),
+    academicYear: Number(document.getElementById("academicYear").value),
+    status: "Draft",
+    createdAt: serverTimestamp()
+  };
+
+  if (!examData.title || !examData.subject ||
+      examData.duration <= 0 || examData.totalMarks <= 0) {
+    message.style.color = "red";
+    message.textContent = "Tafadhali jaza taarifa zote kwa usahihi.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "SAVING...";
+
+  try {
+
+    const docRef = await addDoc(
+      collection(db, "examinations"),
+      examData
+    );
+
+    message.style.color = "green";
+    message.textContent =
+      "Taarifa za mtihani zimehifadhiwa kikamilifu. ID: " + docRef.id;
+
+    this.reset();
+
+  } catch(error) {
+
+    message.style.color = "red";
+    message.textContent =
+      "Imeshindikana kuhifadhi: " + error.message;
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "SAVE EXAMINATION DETAILS";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
